@@ -10,5 +10,6 @@ export default function Index() {
       }}
     >
       <Text>Start of my app</Text>
+    </View>
   );
 }
