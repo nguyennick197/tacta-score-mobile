@@ -1,11 +1,12 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { RoundSheet } from '@/components/RoundSheet';
 import { Status } from '@/components/Status';
+import { Text } from '@/components/Text';
 import { errorMessage } from '@/lib/errorMessage';
 import { displayName, resultOf } from '@/lib/games/game';
 import { removeRound, setRound, totals, type PadGame, type Round } from '@/lib/games/pad';
@@ -64,8 +65,8 @@ export default function PadScreen() {
         {/* Many players do not fit side by side. */}
         <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
           <View style={styles.table}>
-            <View style={styles.row} accessible accessibilityLabel={`Totals: ${spoken(sums)}`}>
-              <Text style={styles.round}>Total</Text>
+            <View style={[styles.row, styles.totals]} accessible accessibilityLabel={`Totals: ${spoken(sums)}`}>
+              <Text style={[styles.round, { color: theme.text }]}>Total</Text>
               {names.map((name, i) => (
                 <View key={i} style={styles.cell}>
                   <Text style={styles.name} numberOfLines={1}>
@@ -84,7 +85,7 @@ export default function PadScreen() {
                 accessibilityLabel={`Round ${r + 1}: ${spoken(round)}`}
                 accessibilityHint="Opens the round to correct it"
                 onPress={() => setEditing(r)}
-                style={({ pressed }) => [styles.row, styles.line, pressed && { opacity: 0.6 }]}>
+                style={({ pressed }) => [styles.row, r > 0 && styles.line, pressed && { opacity: 0.6 }]}>
                 <Text style={styles.round}>{r + 1}</Text>
                 {names.map((_, i) => (
                   <Text key={i} style={[styles.cell, styles.points]}>
@@ -123,18 +124,19 @@ export default function PadScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 16, gap: 12, width: '100%', maxWidth: 800, alignSelf: 'center' },
-  headline: { color: theme.text, fontSize: 28, fontWeight: '800' },
+  headline: { color: theme.text, fontSize: 28, fontWeight: '700' },
   table: { flexGrow: 1 },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingVertical: 8 },
+  totals: { borderRadius: 9, backgroundColor: theme.brand },
   line: { borderTopWidth: 1, borderColor: theme.line },
-  round: { width: 48, color: theme.muted, fontSize: 15 },
+  round: { width: 56, paddingLeft: 10, color: theme.muted, fontSize: 15 },
   // Equal widths in every row keep the columns aligned.
   cell: { flexGrow: 1, flexShrink: 0, flexBasis: 84, width: 84, paddingHorizontal: 4 },
-  name: { color: theme.muted, fontSize: 14, textAlign: 'center' },
+  name: { color: theme.text, fontSize: 14, textAlign: 'center' },
   total: {
     color: theme.text,
     fontSize: 26,
-    fontWeight: '800',
+    fontWeight: '700',
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },

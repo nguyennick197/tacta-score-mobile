@@ -1,13 +1,14 @@
 import { Canvas, Group, Picture } from '@shopify/react-native-skia';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { cardPicture } from '@/components/cardPicture';
+import { Text } from '@/components/Text';
 import { ToolButton } from '@/components/ToolButton';
 import { CARD_H, CARD_W, CARDS } from '@/lib/board/cards';
 import { cardIdentity } from '@/lib/board/layout';
-import { CARD, theme } from '@/lib/theme';
+import { CARD, stage, theme } from '@/lib/theme';
 import { TACTA_COLORS, type TactaColor } from '@/lib/vision/colors';
 
 const WIDTH = 84;
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  colorName: { color: theme.bg, fontSize: 12, fontWeight: '700' },
+  colorName: { color: stage.bg, fontSize: 12, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' },
   note: { color: theme.muted, fontSize: 14, textAlign: 'center' },
 });

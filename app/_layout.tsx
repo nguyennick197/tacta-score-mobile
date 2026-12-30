@@ -7,11 +7,13 @@ import { theme } from '@/lib/theme';
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.bg }}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: theme.bg },
+          headerStyle: { backgroundColor: theme.brand },
           headerTintColor: theme.text,
+          headerTitleStyle: { fontFamily: theme.font, fontWeight: '700' },
+          headerBackTitleStyle: { fontFamily: theme.font },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.bg },
         }}>

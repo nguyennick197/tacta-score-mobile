@@ -1,12 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BoardTab } from '@/components/BoardTab';
 import { PhotoTab } from '@/components/PhotoTab';
 import { Status } from '@/components/Status';
+import { Text } from '@/components/Text';
 import { ToolButton } from '@/components/ToolButton';
 import { rebuildBoard } from '@/lib/analyzePhoto';
 import { isSteep, type Board } from '@/lib/board/layout';
@@ -127,6 +128,6 @@ function Scored({ game }: { game: TactaGame }) {
 
 const styles = StyleSheet.create({
   results: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12 },
-  resultsText: { color: theme.text, fontSize: 17, fontWeight: '600' },
-  tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 10 },
+  resultsText: { color: theme.text, fontSize: 17, fontWeight: '700' },
+  tabs: { flexDirection: 'row', gap: 8, padding: 12 },
 });

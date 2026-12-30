@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useZoomPan } from '@/components/useZoomPan';
 import type { Photo } from '@/lib/games/tacta';
-import { CARD, theme } from '@/lib/theme';
+import { CARD, stage } from '@/lib/theme';
 import { isUnsureDot, type Dot } from '@/lib/vision/detectDots';
 
 interface Props {
@@ -62,12 +62,12 @@ const DotMark = memo(function DotMark({ dot, fit, radius }: { dot: Dot; fit: num
         height: 2 * r,
         borderRadius: r,
         borderWidth: Math.max(0.5, radius * 0.45 * fit),
-        borderColor: unsure ? theme.warn : CARD[dot.color].mark,
+        borderColor: unsure ? stage.warn : CARD[dot.color].mark,
       }}
     />
   );
 });
 
 const styles = StyleSheet.create({
-  box: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  box: { flex: 1, backgroundColor: stage.bg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 });

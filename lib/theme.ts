@@ -1,11 +1,27 @@
+import { Platform } from 'react-native';
+
 import type { TactaColor } from './vision/colors.ts';
 
+/** Flat colors only: lilac, butter and plum. */
 export const theme = {
+  bg: '#FFFFFF',
+  /** Home, headers and totals. Use `text` on it, as `muted` is too faint there. */
+  brand: '#CDBCEB',
+  panel: '#F4EFFB',
+  /** Dividers and small buttons. */
+  line: '#E2D7F3',
+  /** Marks the winner. */
+  highlight: '#FFF0A8',
+  text: '#3A2358',
+  muted: '#6B5A85',
+  warn: '#8A4B00',
+  font: Platform.select({ ios: 'Rockwell', default: 'serif' }),
+};
+
+/** Behind photos, the rebuilt board and the camera: dark, so that card colors are easy to judge. */
+export const stage = {
   bg: '#0B0B10',
-  panel: '#17171F',
-  line: '#2C2C38',
   text: '#FFFFFF',
-  muted: '#A3A3B2',
   warn: '#FFD34D',
   good: '#7CE38B',
 };

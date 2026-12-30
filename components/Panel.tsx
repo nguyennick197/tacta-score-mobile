@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { theme } from '@/lib/theme';
 
 export interface Hint {
@@ -29,8 +30,6 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 10,
     backgroundColor: theme.bg,
-    borderTopWidth: 1,
-    borderColor: theme.line,
   },
   // Always room for two lines: when the panel changes height, the photo or board
   // above it shifts under the user's finger.

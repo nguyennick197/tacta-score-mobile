@@ -9,7 +9,7 @@ import { cardPicture } from '@/components/cardPicture';
 import { useZoomPan, type Frame } from '@/components/useZoomPan';
 import { CARD_CORNER, CARD_H, CARD_W, HALF_H, HALF_W } from '@/lib/board/cards';
 import { covers, doubtfulCards, flattenMatrix, type Board, type PlacedCard } from '@/lib/board/layout';
-import { theme } from '@/lib/theme';
+import { stage } from '@/lib/theme';
 
 /** Where the held card is, and the saved position it was picked up from. */
 interface Drag {
@@ -121,7 +121,7 @@ export function BoardEditor({ ref, board, photo, showPhoto, selected, onSelect, 
   return (
     <GestureDetector gesture={withTap(pan, pick)}>
       <View
-        style={{ flex: 1, overflow: 'hidden' }}
+        style={{ flex: 1, overflow: 'hidden', backgroundColor: stage.bg }}
         accessibilityLabel={`Rebuilt board with ${board.cards.length} cards`}
         onLayout={onLayout}>
         <Canvas style={StyleSheet.absoluteFill}>
@@ -170,7 +170,7 @@ interface CardGroupProps {
 }
 
 function CardGroup({ card, unit, faded, drag, active, doubtful }: CardGroupProps) {
-  const mark = active ? theme.text : doubtful ? theme.warn : null;
+  const mark = active ? stage.text : doubtful ? stage.warn : null;
   const { x, y, angle } = card;
   const transform = useDerivedValue(() => {
     const d = drag.value;

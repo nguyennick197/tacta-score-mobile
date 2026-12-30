@@ -1,11 +1,12 @@
 import { ImageFormat, makeImageFromView } from '@shopify/react-native-skia';
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { ColorTile } from '@/components/ColorTile';
 import { Status } from '@/components/Status';
+import { Text, TextInput } from '@/components/Text';
 import { photoAsPngBase64 } from '@/lib/analyzePhoto';
 import { errorMessage } from '@/lib/errorMessage';
 import { displayName, renamePlayer, resultOf, type Game } from '@/lib/games/game';
@@ -79,7 +80,7 @@ function Results({ game: opened }: { game: Game }) {
           {new Date(game.playedAt).toLocaleDateString(undefined, { dateStyle: 'long' })}
         </Text>
         {rows.map((player) => (
-          <View key={player.key} style={[styles.row, player.place === 1 && { borderColor: theme.text }]}>
+          <View key={player.key} style={[styles.row, player.place === 1 && { backgroundColor: theme.highlight }]}>
             <Text style={styles.place}>{player.place}</Text>
             {player.color && <ColorTile color={player.color} size={40} />}
             <TextInput
@@ -117,7 +118,7 @@ function Results({ game: opened }: { game: Game }) {
 const styles = StyleSheet.create({
   screen: { padding: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   card: { backgroundColor: theme.bg, padding: 8, gap: 10 },
-  headline: { color: theme.text, fontSize: 32, fontWeight: '800' },
+  headline: { color: theme.text, fontSize: 32, fontWeight: '700' },
   date: { color: theme.muted, fontSize: 15, marginBottom: 6 },
   row: {
     flexDirection: 'row',
@@ -125,12 +126,10 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: 14,
-    borderWidth: 2,
-    borderColor: 'transparent',
     backgroundColor: theme.panel,
   },
   place: { color: theme.muted, fontSize: 18, fontWeight: '700', width: 20, textAlign: 'center' },
-  name: { flex: 1, minHeight: 44, color: theme.text, fontSize: 19, fontWeight: '600' },
-  points: { color: theme.text, fontSize: 28, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  name: { flex: 1, minHeight: 44, color: theme.text, fontSize: 19, fontWeight: '700' },
+  points: { color: theme.text, fontSize: 28, fontWeight: '700', fontVariant: ['tabular-nums'] },
   note: { color: theme.muted, fontSize: 14, lineHeight: 19 },
 });

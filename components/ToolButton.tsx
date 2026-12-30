@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { theme } from '@/lib/theme';
 
 interface Props {
@@ -42,5 +43,5 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: theme.line,
   },
-  text: { color: theme.text, fontSize: 15, fontWeight: '600' },
+  text: { color: theme.text, fontSize: 15, fontWeight: '700' },
 });

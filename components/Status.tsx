@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { theme } from '@/lib/theme';
 
 /** Fills the screen while there is nothing else to show: a wait, an error or an empty list. */

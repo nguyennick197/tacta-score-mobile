@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { LevelGuide } from '@/components/LevelGuide';
 import { Status } from '@/components/Status';
 import { errorMessage } from '@/lib/errorMessage';
-import { theme } from '@/lib/theme';
+import { stage } from '@/lib/theme';
 
 export default function Camera() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -66,7 +66,7 @@ export default function Camera() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: theme.bg },
+  screen: { flex: 1, backgroundColor: stage.bg },
   controls: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 32, paddingBottom: 24 },
   shutter: {
     width: 76,
@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
     borderRadius: 38,
     borderWidth: 6,
     borderColor: '#FFFFFF99',
-    backgroundColor: theme.text,
+    backgroundColor: stage.text,
   },
 });

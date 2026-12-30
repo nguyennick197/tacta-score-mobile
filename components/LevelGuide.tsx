@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { Accelerometer } from 'expo-sensors';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { isLevel, LEVEL_WITHIN, smooth, steepness, tiltOf, type Tilt } from '@/lib/level';
-import { theme } from '@/lib/theme';
+import { stage } from '@/lib/theme';
 
 const SIZE = 120;
 const BUBBLE = 28;
@@ -29,7 +30,7 @@ export function LevelGuide() {
 
   // No sensor, as in a simulator.
   if (!tilt) return null;
-  const color = level ? theme.good : theme.warn;
+  const color = level ? stage.good : stage.warn;
   // Like air in water, the bubble goes to the side that is higher.
   const degreesToPoints = (SIZE - BUBBLE) / 2 / Math.max(RANGE, steepness(tilt));
   return (
@@ -79,8 +80,8 @@ const styles = StyleSheet.create({
   bubble: { width: BUBBLE, height: BUBBLE, borderRadius: BUBBLE / 2 },
   text: {
     fontSize: 16,
-    fontWeight: '600',
-    textShadowColor: theme.bg,
+    fontWeight: '700',
+    textShadowColor: stage.bg,
     textShadowRadius: 6,
   },
 });

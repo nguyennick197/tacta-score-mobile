@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { ToolRow } from '@/components/Panel';
+import { Text, TextInput } from '@/components/Text';
 import { ToolButton } from '@/components/ToolButton';
 import { errorMessage } from '@/lib/errorMessage';
 import { MAX_PLAYERS, MIN_PLAYERS } from '@/lib/games/pad';
@@ -113,7 +114,7 @@ export default function NewPad() {
 
 const styles = StyleSheet.create({
   screen: { padding: 16, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  label: { color: theme.muted, fontSize: 15, fontWeight: '600', marginTop: 8 },
+  label: { color: theme.muted, fontSize: 15, fontWeight: '700', marginTop: 8 },
   input: {
     minHeight: 48,
     paddingHorizontal: 14,

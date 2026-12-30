@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { Text, TextInput } from '@/components/Text';
 import { ToolButton } from '@/components/ToolButton';
 import { MAX_DIGITS, parsePoints, type Round } from '@/lib/games/pad';
 import { theme } from '@/lib/theme';
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   title: { color: theme.text, fontSize: 22, fontWeight: '700' },
   list: { gap: 12, paddingBottom: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  name: { flex: 1, color: theme.text, fontSize: 18, fontWeight: '600' },
+  name: { flex: 1, color: theme.text, fontSize: 18, fontWeight: '700' },
   sign: { width: 48, flexDirection: 'row' },
   input: {
     width: 110,

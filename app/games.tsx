@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { ColorTile } from '@/components/ColorTile';
 import { Status } from '@/components/Status';
+import { Text } from '@/components/Text';
 import { ToolButton } from '@/components/ToolButton';
 import { displayName, resultOf, type Game } from '@/lib/games/game';
 import { deleteGame, listGames, photoUri } from '@/lib/games/store';
@@ -105,6 +106,6 @@ const styles = StyleSheet.create({
   date: { color: theme.muted, fontSize: 13 },
   scores: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   score: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  points: { color: theme.text, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  points: { color: theme.text, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   delete: { width: 68, flexDirection: 'row' },
 });

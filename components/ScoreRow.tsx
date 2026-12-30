@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ColorTile } from '@/components/ColorTile';
+import { Text } from '@/components/Text';
 import { CARD, theme } from '@/lib/theme';
 import { TACTA_COLORS, type TactaColor } from '@/lib/vision/colors';
 

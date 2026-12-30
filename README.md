@@ -70,7 +70,7 @@ Games are saved in the app's own folder on the phone ([lib/games/store.ts](lib/g
 | `lib/board` | The card layouts, and the board as data: scoring, snapping and edits. |
 | `lib/games` | Saved games, rankings and reports of wrong scores. |
 
-Only `analyzePhoto.ts`, `shareFile.ts` and `games/store.ts` in `lib` need the phone. Everything else is plain TypeScript, so the tests run the code that ships.
+Only `analyzePhoto.ts`, `shareFile.ts`, `theme.ts` and `games/store.ts` in `lib` need the phone. Everything else is plain TypeScript, so the tests run the code that ships.
 
 ## Accuracy tests
 
