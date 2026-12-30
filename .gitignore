@@ -7,4 +7,5 @@ expo-env.d.ts
 
 /ios
 /app-example
-/DS_Store
+.DS_Store
+.expo/cache
