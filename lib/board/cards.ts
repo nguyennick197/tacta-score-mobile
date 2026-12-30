@@ -6,6 +6,8 @@
 
 export const CARD_W = 100;
 export const CARD_H = 140;
+export const HALF_W = CARD_W / 2;
+export const HALF_H = CARD_H / 2;
 export const CARD_CORNER = 5;
 /** Distance from the card's edge to its white outline. */
 export const OUTLINE = 4.7;
@@ -39,9 +41,6 @@ export interface CardDef {
   shapes: Shape[];
 }
 
-const HW = CARD_W / 2;
-const HH = CARD_H / 2;
-
 function build(spec: ShapeSpec): Shape {
   let polygon: Point[];
   let line: Point[];
@@ -50,7 +49,7 @@ function build(spec: ShapeSpec): Shape {
     const sx = spec.at[1] === 'L' ? 1 : -1;
     const sy = spec.at[0] === 'T' ? 1 : -1;
     // Offsets are measured inwards from the corner.
-    const p = (x: number, y: number): Point => [sx * (x - HW), sy * (y - HH)];
+    const p = (x: number, y: number): Point => [sx * (x - HALF_W), sy * (y - HALF_H)];
     if (spec.kind === 'corner') {
       polygon = [p(0, 0), p(50, 0), p(0, 50)];
       line = [p(45.5, OUTLINE), p(OUTLINE, 45.5)];
@@ -61,8 +60,11 @@ function build(spec: ShapeSpec): Shape {
       dots = spec.dots ? [p(17.6, 17.6), p(36.2, 36.2)] : [];
     }
   } else {
-    const half = spec.at === 'T' || spec.at === 'B' ? HW : HH;
-    const depth0 = spec.at === 'T' || spec.at === 'B' ? HH : HW;
+    const onShortEdge = spec.at === 'T' || spec.at === 'B';
+    const half = onShortEdge ? HALF_W : HALF_H;
+    const depth0 = onShortEdge ? HALF_H : HALF_W;
+    // `strip` and `tab` space their dots evenly along the middle.
+    const dotRow = () => Array.from({ length: spec.dots }, (_, i) => p((i - (spec.dots - 1) / 2) * 24, 14.8));
     // (along the edge from its middle, inwards from the edge)
     const p = (a: number, d: number): Point =>
       spec.at === 'T'
@@ -79,11 +81,11 @@ function build(spec: ShapeSpec): Shape {
     } else if (spec.kind === 'strip') {
       polygon = [p(-half, 0), p(half, 0), p(half, 25), p(-half, 25)];
       line = [p(OUTLINE - half, 25), p(half - OUTLINE, 25)];
-      dots = Array.from({ length: spec.dots }, (_, i) => p((i - (spec.dots - 1) / 2) * 24, 14.8));
+      dots = dotRow();
     } else {
       polygon = [p(-46.5, 0), p(46.5, 0), p(46.5, 25), p(-46.5, 25)];
       line = [p(-46.5, OUTLINE), p(-46.5, 25), p(46.5, 25), p(46.5, OUTLINE)];
-      dots = Array.from({ length: spec.dots }, (_, i) => p((i - (spec.dots - 1) / 2) * 24, 14.8));
+      dots = dotRow();
     }
   }
   return { kind: spec.kind, dots, filled: spec.dots > 0, polygon, line };

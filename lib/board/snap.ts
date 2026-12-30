@@ -1,11 +1,12 @@
-import { CARD_BY_ID, CARD_H, CARD_W, type Point, type Shape } from './cards.ts';
+import { CARD_BY_ID, HALF_H, HALF_W, type Point, type Shape } from './cards.ts';
 import { toBoard, type Board, type PlacedCard } from './layout.ts';
 
 /**
  * Cards connect by laying a shape over a matching shape. The two bodies then lie
  * on opposite sides, so the shapes share a centre and point in opposite
  * directions. Centres are measured between the white lines, because it is the
- * outlines that line up, not the card edges. That holds for every legal connection and is all snapping needs.
+ * outlines that line up, not the card edges. That holds for every legal
+ * connection and is all snapping needs.
  */
 interface Socket {
   /** Shapes connect only when their fits are paired in FITS. */
@@ -23,9 +24,6 @@ const FITS: Record<Socket['fit'], Socket['fit']> = {
   long: 'long',
   short: 'short',
 };
-
-const HW = CARD_W / 2;
-const HH = CARD_H / 2;
 
 function socketOf(shape: Shape): Socket {
   if (shape.kind === 'corner' || shape.kind === 'square') {
@@ -83,7 +81,7 @@ export function snapCard(board: Board, key: string): PlacedCard | null {
   let best: PlacedCard | null = null;
   let bestCost = 1;
   for (const under of board.cards.slice(0, at)) {
-    if (Math.hypot(under.x - card.x, under.y - card.y) > 2 * Math.hypot(HW, HH) * unit) continue;
+    if (Math.hypot(under.x - card.x, under.y - card.y) > 2 * Math.hypot(HALF_W, HALF_H) * unit) continue;
     for (const target of sockets(under)) {
       const [tx, ty] = toBoard(under, unit, target.center);
       for (const mine of sockets(card)) {

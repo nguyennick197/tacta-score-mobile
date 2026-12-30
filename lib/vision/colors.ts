@@ -1,5 +1,13 @@
 export const TACTA_COLORS = ['blue', 'green', 'orange', 'pink', 'purple', 'red'] as const;
 export type TactaColor = (typeof TACTA_COLORS)[number];
+export type Scores = Record<TactaColor, number>;
+
+/** Points per color: every visible dot is worth one. */
+export function scoreDots(dots: readonly { color: TactaColor }[]): Scores {
+  const scores = Object.fromEntries(TACTA_COLORS.map((c) => [c, 0])) as Scores;
+  for (const d of dots) scores[d.color]++;
+  return scores;
+}
 
 /** Hue in degrees [0, 360). Grey input returns 0; check saturation first. */
 export function hueOf(r: number, g: number, b: number): number {
@@ -15,7 +23,7 @@ export function hueOf(r: number, g: number, b: number): number {
 }
 
 /** Default boundary between blue (below) and purple (above). */
-export const DEFAULT_BLUE_PURPLE_SPLIT = 218;
+const DEFAULT_BLUE_PURPLE_SPLIT = 218;
 
 export function classifyHue(
   hue: number,
@@ -36,10 +44,10 @@ export function classifyHue(
  */
 export function findBluePurpleSplit(hues: number[]): number {
   const h = hues.filter((x) => x >= 172 && x < 300).sort((a, b) => a - b);
-  let best = 0;
   if (h.length === 0) return DEFAULT_BLUE_PURPLE_SPLIT;
   // Without a clear gap there is only one of the two colors, so keep it whole.
   const isPurple = h[h.length >> 1] >= DEFAULT_BLUE_PURPLE_SPLIT;
+  let best = 0;
   let split = isPurple ? h[0] - 1 : h[h.length - 1] + 1;
   for (let i = 1; i < h.length; i++) {
     const gap = h[i] - h[i - 1];

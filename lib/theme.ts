@@ -1,5 +1,3 @@
-import { StyleSheet } from 'react-native';
-
 import type { TactaColor } from './vision/colors.ts';
 
 export const theme = {
@@ -9,6 +7,7 @@ export const theme = {
   text: '#FFFFFF',
   muted: '#A3A3B2',
   warn: '#FFD34D',
+  good: '#7CE38B',
 };
 
 /** `mark` is a lighter tint, legible as an outline on top of the card colour. */
@@ -20,9 +19,3 @@ export const CARD: Record<TactaColor, { name: string; fill: string; mark: string
   purple: { name: 'Purple', fill: '#5B49B8', mark: '#D0C4FF', symbol: require('../assets/symbols/purple.png') },
   red: { name: 'Red', fill: '#E8322B', mark: '#FFC0B8', symbol: require('../assets/symbols/red.png') },
 };
-
-/** Shared look of the panel below the photo or board. */
-export const panel = StyleSheet.create({
-  box: { padding: 12, gap: 10, backgroundColor: theme.bg, borderTopWidth: 1, borderColor: theme.line },
-  hint: { color: theme.muted, fontSize: 14, lineHeight: 19 },
-});

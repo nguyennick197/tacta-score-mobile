@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARDS } from '../lib/board/cards.ts';
-import { duplicateKeys, flatten, flattenMatrix, scoreBoard, type Board, type PlacedCard } from '../lib/board/layout.ts';
+import { duplicateKeys, flatten, flattenMatrix, scoreBoard, type Board } from '../lib/board/layout.ts';
 import { snapCard } from '../lib/board/snap.ts';
-
-const place = (key: string, cardId: string, more: Partial<PlacedCard> = {}): PlacedCard => ({
-  key, cardId, color: 'blue', flipped: false, x: 0, y: 0, angle: 0, ...more,
-});
+import { place } from './helpers.ts';
 
 test('every card shows as many dots as its value, once per value and suit', () => {
   assert.equal(new Set(CARDS.map((c) => c.id)).size, 18);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { detectDots, scoreDots, type RgbaImage } from '../lib/vision/detectDots.ts';
+import { scoreDots } from '../lib/vision/colors.ts';
+import { detectDots, type RgbaImage } from '../lib/vision/detectDots.ts';
 import { load, relight } from './helpers.ts';
 
 // Counted by hand, card by card (18 cards per colour).

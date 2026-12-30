@@ -44,6 +44,14 @@
           "photosPermission": "Choose a photo of your TACTA board to score it.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Take a photo of your TACTA board to score it.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "experiments": {

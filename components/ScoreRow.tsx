@@ -1,6 +1,6 @@
-import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ColorSymbol } from '@/components/ColorSymbol';
 import { CARD, theme } from '@/lib/theme';
 import { TACTA_COLORS, type TactaColor } from '@/lib/vision/colors';
 
@@ -27,9 +27,7 @@ export function ScoreRow({ scores, selected, onSelect }: Props) {
             accessibilityLabel={`${CARD[c].name}, ${scores[c]} points${winner ? ', highest score' : ''}`}
             accessibilityHint={onSelect && 'Selects this color for adding dots'}
             style={[styles.score, onSelect && selected === c && { borderColor: theme.text }]}>
-            <View style={[styles.symbol, { backgroundColor: CARD[c].fill }]}>
-              <Image source={CARD[c].symbol} style={{ width: 20, height: 20 }} />
-            </View>
+            <ColorSymbol color={c} size={32} />
             <Text style={[styles.points, scores[c] === 0 && { color: theme.muted }]}>{scores[c]}</Text>
             <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit>
               {winner ? '★ ' : ''}
@@ -54,7 +52,6 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     backgroundColor: theme.panel,
   },
-  symbol: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   points: { color: theme.text, fontSize: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
   label: { color: theme.muted, fontSize: 11 },
 });

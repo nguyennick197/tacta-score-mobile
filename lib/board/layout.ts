@@ -1,5 +1,5 @@
-import { TACTA_COLORS, type TactaColor } from '../vision/colors.ts';
-import { CARD_BY_ID, CARD_H, CARD_W, type Point } from './cards.ts';
+import { scoreDots, type Scores, type TactaColor } from '../vision/colors.ts';
+import { CARD_BY_ID, HALF_H, HALF_W, type Point } from './cards.ts';
 
 /**
  * Camera tilt: maps the photo onto a flat table seen from straight above. The
@@ -78,7 +78,7 @@ export const toCardUnits = (c: PlacedCard, unit: number, x: number, y: number): 
 
 export const covers = (c: PlacedCard, unit: number, x: number, y: number): boolean => {
   const [X, Y] = toCardUnits(c, unit, x, y);
-  return Math.abs(X) <= CARD_W / 2 && Math.abs(Y) <= CARD_H / 2;
+  return Math.abs(X) <= HALF_W && Math.abs(Y) <= HALF_H;
 };
 
 export interface BoardDot {
@@ -104,18 +104,31 @@ export function visibleDots({ unit, cards }: Pick<Board, 'unit' | 'cards'>): Boa
   return out;
 }
 
-export function scoreBoard(board: Board): Record<TactaColor, number> {
-  const s = Object.fromEntries(TACTA_COLORS.map((c) => [c, 0])) as Record<TactaColor, number>;
-  for (const d of visibleDots(board)) s[d.color]++;
-  return s;
-}
+export const scoreBoard = (board: Board): Scores => scoreDots(visibleDots(board));
+
+/** Tells printed cards apart: a deck holds one of each. */
+export const cardIdentity = ({ color, cardId }: Pick<PlacedCard, 'color' | 'cardId'>) =>
+  `${color}/${cardId}`;
 
 /** Keys of cards that appear more than once, which a real deck cannot do. */
 export function duplicateKeys({ cards }: Board): Set<string> {
   const byCard = new Map<string, string[]>();
   for (const c of cards) {
-    const id = `${c.color}/${c.cardId}`;
+    const id = cardIdentity(c);
     byCard.set(id, [...(byCard.get(id) ?? []), c.key]);
   }
   return new Set([...byCard.values()].filter((keys) => keys.length > 1).flat());
+}
+
+/** Cards worth a second look by the user, from bottom to top. */
+export function doubtfulCards(board: Board): PlacedCard[] {
+  const duplicates = duplicateKeys(board);
+  return board.cards.filter((c) => c.unsure || duplicates.has(c.key));
+}
+
+/** The doubtful card to look at after this one, starting over at the end. */
+export function nextDoubtful(board: Board, after: string | null): PlacedCard | null {
+  const at = board.cards.findIndex((c) => c.key === after);
+  const doubtful = doubtfulCards(board).filter((c) => c.key !== after);
+  return doubtful.find((c) => board.cards.indexOf(c) > at) ?? doubtful[0] ?? null;
 }

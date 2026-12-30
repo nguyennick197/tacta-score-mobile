@@ -1,4 +1,6 @@
-import { classifyHue, findBluePurpleSplit, hueOf, TACTA_COLORS, type TactaColor } from './colors.ts';
+import { median } from '../math.ts';
+import { findBlobs } from './blobs.ts';
+import { classifyHue, findBluePurpleSplit, hueOf, type TactaColor } from './colors.ts';
 
 /**
  * Finds TACTA scoring dots: round white blobs entirely surrounded by one solid
@@ -27,7 +29,24 @@ export interface Dot {
   confidence: number;
 }
 
-export interface Candidate {
+const LOW_CONFIDENCE = 0.7;
+export const isUnsureDot = (dot: Dot) => dot.confidence < LOW_CONFIDENCE;
+
+/** Removes the dot nearest to `dot` within `reach`, or adds `dot` if there is none. */
+export function toggleDot(dots: readonly Dot[], dot: Dot, reach: number): Dot[] {
+  let hit: Dot | null = null;
+  let nearest = reach;
+  for (const d of dots) {
+    const dist = Math.hypot(d.x - dot.x, d.y - dot.y);
+    if (dist <= nearest) {
+      nearest = dist;
+      hit = d;
+    }
+  }
+  return hit ? dots.filter((d) => d !== hit) : [...dots, dot];
+}
+
+interface Candidate {
   x: number;
   y: number;
   r: number;
@@ -56,7 +75,7 @@ const MIN_PURITY = 0.8;
 /** Relative to the dot's own whiteness, so dim photos behave like bright ones. */
 const MIN_CONTRAST = 0.22;
 
-export function whiteness(img: RgbaImage): Uint8Array {
+function whiteness(img: RgbaImage): Uint8Array {
   const { data } = img;
   const n = img.width * img.height;
   const out = new Uint8Array(n);
@@ -88,102 +107,18 @@ export function detectDots(img: RgbaImage): Dot[] {
   return dots;
 }
 
-export function scoreDots(dots: readonly { color: TactaColor }[]): Record<TactaColor, number> {
-  const s = Object.fromEntries(TACTA_COLORS.map((c) => [c, 0])) as Record<TactaColor, number>;
-  for (const d of dots) s[d.color]++;
-  return s;
-}
-
-/** Labels connected runs of white pixels at one threshold and tests each blob. */
+/** Tests every blob of white pixels at one threshold. */
 function collectBlobs(img: RgbaImage, white: Uint8Array, t: number, out: Candidate[]) {
   const { width, height } = img;
   const maxR = Math.max(width, height) / 40;
-  const maxArea = Math.PI * maxR * maxR;
-
-  // Per-component sums, merged by union-find as rows are scanned.
-  const parent: number[] = [];
-  const area: number[] = [];
-  const sx: number[] = [];
-  const sy: number[] = [];
-  const sxx: number[] = [];
-  const syy: number[] = [];
-  const sxy: number[] = [];
-
-  const find = (a: number) => {
-    while (parent[a] !== a) {
-      parent[a] = parent[parent[a]];
-      a = parent[a];
-    }
-    return a;
-  };
-
-  // Runs as flat [start, end, label] triples for the previous and current row.
-  let prev: number[] = [];
-  let cur: number[] = [];
-  for (let y = 0; y < height; y++) {
-    cur.length = 0;
-    let pi = 0;
-    const row = y * width;
-    let x = 0;
-    while (x < width) {
-      while (x < width && white[row + x] < t) x++;
-      if (x >= width) break;
-      const start = x;
-      while (x < width && white[row + x] >= t) x++;
-      const end = x; // exclusive
-
-      let label = -1;
-      while (pi < prev.length && prev[pi + 1] <= start) pi += 3;
-      for (let k = pi; k < prev.length && prev[k] < end; k += 3) {
-        const other = find(prev[k + 2]);
-        if (label < 0) label = other;
-        else if (other !== label) {
-          parent[other] = label;
-          area[label] += area[other];
-          sx[label] += sx[other];
-          sy[label] += sy[other];
-          sxx[label] += sxx[other];
-          syy[label] += syy[other];
-          sxy[label] += sxy[other];
-        }
-      }
-      if (label < 0) {
-        label = parent.length;
-        parent.push(label);
-        area.push(0);
-        sx.push(0);
-        sy.push(0);
-        sxx.push(0);
-        syy.push(0);
-        sxy.push(0);
-      }
-
-      const n = end - start;
-      const sumX = ((start + end - 1) * n) / 2;
-      const mean = sumX / n;
-      area[label] += n;
-      sx[label] += sumX;
-      sy[label] += y * n;
-      sxx[label] += n * mean * mean + (n * (n * n - 1)) / 12;
-      syy[label] += y * y * n;
-      sxy[label] += sumX * y;
-      cur.push(start, end, label);
-    }
-    const tmp = prev;
-    prev = cur;
-    cur = tmp;
-  }
-
-  for (let i = 0; i < parent.length; i++) {
-    if (parent[i] !== i) continue;
-    const a = area[i];
-    if (a < MIN_AREA || a > maxArea) continue;
-    const cx = sx[i] / a;
-    const cy = sy[i] / a;
+  for (const b of findBlobs(white, width, height, t, MIN_AREA, Math.PI * maxR * maxR)) {
+    const a = b.area;
+    const cx = b.sx / a;
+    const cy = b.sy / a;
     // +1/12 accounts for the pixel's own extent.
-    const vx = sxx[i] / a - cx * cx + 1 / 12;
-    const vy = syy[i] / a - cy * cy + 1 / 12;
-    const cxy = sxy[i] / a - cx * cy;
+    const vx = b.sxx / a - cx * cx + 1 / 12;
+    const vy = b.syy / a - cy * cy + 1 / 12;
+    const cxy = b.sxy / a - cx * cy;
     const det = vx * vy - cxy * cxy;
     if (det <= 0) continue;
     const mid = (vx + vy) / 2;
@@ -311,9 +246,4 @@ function filterBySize(cands: Candidate[]): Candidate[] {
   if (cands.length < 4) return cands;
   const m = median(cands.map((c) => c.r));
   return cands.filter((c) => c.r > m * 0.55 && c.r < m * 1.7);
-}
-
-function median(v: number[]): number {
-  const s = [...v].sort((a, b) => a - b);
-  return s[s.length >> 1];
 }

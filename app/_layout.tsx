@@ -16,8 +16,12 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: theme.bg },
         }}>
         <Stack.Screen name="index" options={{ headerShown: false, title: 'Home' }} />
+        <Stack.Screen name="camera" options={{ title: 'Take photo' }} />
+        <Stack.Screen name="scan" options={{ title: 'Score' }} />
         {/* Swipe-back would fight with panning the photo. */}
-        <Stack.Screen name="review" options={{ title: 'Score', gestureEnabled: false }} />
+        <Stack.Screen name="game/[id]" options={{ title: 'Score', gestureEnabled: false }} />
+        <Stack.Screen name="results/[id]" options={{ title: 'Results' }} />
+        <Stack.Screen name="games" options={{ title: 'Past games' }} />
       </Stack>
     </GestureHandlerRootView>
   );

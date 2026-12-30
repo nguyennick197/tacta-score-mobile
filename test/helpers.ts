@@ -1,9 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import type { PlacedCard } from '../lib/board/layout.ts';
 import type { RgbaImage } from '../lib/vision/detectDots.ts';
 
 const { PNG } = createRequire(import.meta.url)('pngjs');
+
+/** A card on a board, blue and upright at the origin unless told otherwise. */
+export const place = (key: string, cardId: string, more: Partial<PlacedCard> = {}): PlacedCard => ({
+  key, cardId, color: 'blue', flipped: false, x: 0, y: 0, angle: 0, ...more,
+});
 
 export const load = (name: string): RgbaImage =>
   PNG.sync.read(readFileSync(path.join(import.meta.dirname, 'fixtures', name)));

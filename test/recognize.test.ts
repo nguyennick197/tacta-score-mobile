@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARDS } from '../lib/board/cards.ts';
 import { flatten, isSteep, scoreBoard, visibleDots } from '../lib/board/layout.ts';
-import { recognizeCards, toBoardLayout, type FoundCard } from '../lib/board/recognize.ts';
+import { recognizeCards, toBoardLayout, type FoundCard } from '../lib/recognize/recognize.ts';
 import { detectDots, type RgbaImage } from '../lib/vision/detectDots.ts';
 import { enlarge, lean, load, relight } from './helpers.ts';
 

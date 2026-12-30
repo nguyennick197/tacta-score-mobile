@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { cardPicture } from '@/components/cardPicture';
 import { ToolButton } from '@/components/ToolButton';
 import { CARD_H, CARD_W, CARDS } from '@/lib/board/cards';
+import { cardIdentity } from '@/lib/board/layout';
 import { CARD, theme } from '@/lib/theme';
 import { TACTA_COLORS, type TactaColor } from '@/lib/vision/colors';
 
@@ -17,7 +18,7 @@ const HEIGHT = CARD_H * SCALE;
 interface Props {
   title: string;
   initialColor: TactaColor;
-  /** "color/cardId" of every card already on the board. */
+  /** The `cardIdentity` of every card already on the board. */
   used: ReadonlySet<string>;
   onPick: (cardId: string, color: TactaColor) => void;
   onClose: () => void;
@@ -55,7 +56,7 @@ export function CardPicker({ title, initialColor, used, onPick, onClose }: Props
         </View>
         <ScrollView contentContainerStyle={styles.grid}>
           {CARDS.map((card) => {
-            const onBoard = used.has(`${color}/${card.id}`);
+            const onBoard = used.has(cardIdentity({ color, cardId: card.id }));
             return (
               <Pressable
                 key={card.id}
