@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ColorSymbol } from '@/components/ColorSymbol';
+import { ColorTile } from '@/components/ColorTile';
 import { CARD, theme } from '@/lib/theme';
 import { TACTA_COLORS, type TactaColor } from '@/lib/vision/colors';
 
@@ -27,7 +27,7 @@ export function ScoreRow({ scores, selected, onSelect }: Props) {
             accessibilityLabel={`${CARD[c].name}, ${scores[c]} points${winner ? ', highest score' : ''}`}
             accessibilityHint={onSelect && 'Selects this color for adding dots'}
             style={[styles.score, onSelect && selected === c && { borderColor: theme.text }]}>
-            <ColorSymbol color={c} size={32} />
+            <ColorTile color={c} size={32} />
             <Text style={[styles.points, scores[c] === 0 && { color: theme.muted }]}>{scores[c]}</Text>
             <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit>
               {winner ? '★ ' : ''}

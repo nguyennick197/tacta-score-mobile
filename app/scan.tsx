@@ -5,7 +5,7 @@ import { Button } from '@/components/Button';
 import { Status } from '@/components/Status';
 import { analyzePhoto } from '@/lib/analyzePhoto';
 import { errorMessage } from '@/lib/errorMessage';
-import { playersForRematch, type Game } from '@/lib/games/game';
+import { playersForRematch, type TactaGame } from '@/lib/games/tacta';
 import { createGame, listGames } from '@/lib/games/store';
 
 /** Turns a photo into a saved game. */
@@ -16,8 +16,9 @@ async function importPhoto(uri: string, isCancelled: () => boolean): Promise<str
   } = await analyzePhoto(uri);
   if (isCancelled()) return null;
   const now = Date.now();
-  const game: Game = {
-    version: 1,
+  const game: TactaGame = {
+    version: 2,
+    type: 'tacta',
     id: String(now),
     playedAt: now,
     photo,
@@ -28,7 +29,8 @@ async function importPhoto(uri: string, isCancelled: () => boolean): Promise<str
     counted: 'photo',
     players: {},
   };
-  createGame({ ...game, players: playersForRematch(game, listGames()[0]) }, photoFile);
+  const last = listGames().find((g) => g.type === 'tacta');
+  createGame({ ...game, players: playersForRematch(game, last) }, photoFile);
   return game.id;
 }
 
@@ -39,7 +41,7 @@ export default function Scan() {
   useEffect(() => {
     let live = true;
     importPhoto(uri, () => !live).then(
-      // Replaces this screen, so that going back leads home and not here.
+      // Replaces this screen, so that going back does not scan again.
       (id) => id && router.replace({ pathname: '/game/[id]', params: { id } }),
       (e) => live && setError(errorMessage(e)),
     );

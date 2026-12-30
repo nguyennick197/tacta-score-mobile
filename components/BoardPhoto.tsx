@@ -5,7 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useZoomPan } from '@/components/useZoomPan';
-import type { Photo } from '@/lib/games/game';
+import type { Photo } from '@/lib/games/tacta';
 import { CARD, theme } from '@/lib/theme';
 import { isUnsureDot, type Dot } from '@/lib/vision/detectDots';
 

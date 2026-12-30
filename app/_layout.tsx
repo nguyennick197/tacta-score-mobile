@@ -16,6 +16,9 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: theme.bg },
         }}>
         <Stack.Screen name="index" options={{ headerShown: false, title: 'Home' }} />
+        <Stack.Screen name="new" options={{ title: 'New game' }} />
+        <Stack.Screen name="pad/new" options={{ title: 'Score pad' }} />
+        <Stack.Screen name="pad/[id]" options={{ title: 'Score pad' }} />
         <Stack.Screen name="camera" options={{ title: 'Take photo' }} />
         <Stack.Screen name="scan" options={{ title: 'Score' }} />
         {/* Swipe-back would fight with panning the photo. */}

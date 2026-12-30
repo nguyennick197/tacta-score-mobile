@@ -4,7 +4,7 @@ import { BoardPhoto } from '@/components/BoardPhoto';
 import { Panel, ToolRow, type Hint } from '@/components/Panel';
 import { ScoreRow } from '@/components/ScoreRow';
 import { ToolButton } from '@/components/ToolButton';
-import type { Photo } from '@/lib/games/game';
+import type { Photo } from '@/lib/games/tacta';
 import { TACTA_COLORS, scoreDots, type TactaColor } from '@/lib/vision/colors';
 import { isUnsureDot, toggleDot, type Dot } from '@/lib/vision/detectDots';
 

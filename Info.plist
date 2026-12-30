@@ -1,8 +1,0 @@
-<key>NSCameraUsageDescription</key>
-<string>We need camera access to scan TACTA boards.</string>
-
-<key>NSPhotoLibraryUsageDescription</key>
-<string>We need photo library access to load board images.</string>
-
-<key>NSPhotoLibraryAddUsageDescription</key>
-<string>We need permission to save scored results.</string>

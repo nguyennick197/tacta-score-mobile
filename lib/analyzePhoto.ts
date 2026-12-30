@@ -2,7 +2,7 @@ import { AlphaType, ColorType, ImageFormat, Skia, type SkImage } from '@shopify/
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import type { Board } from './board/layout.ts';
-import type { Photo } from './games/game.ts';
+import type { Photo } from './games/tacta.ts';
 import { median } from './math.ts';
 import { detectDots, type Dot, type RgbaImage } from './vision/detectDots.ts';
 

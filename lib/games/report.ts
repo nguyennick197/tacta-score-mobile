@@ -1,6 +1,6 @@
 import type { PlacedCard } from '../board/layout.ts';
 import type { Scores, TactaColor } from '../vision/colors.ts';
-import { finalScores, type Game } from './game.ts';
+import { finalScores, type TactaGame } from './tacta.ts';
 
 /** What a photo should have given, as corrected by the user. */
 export interface Expected {
@@ -19,7 +19,7 @@ export interface Report extends Expected {
 
 const identify = ({ cardId, color, flipped }: PlacedCard) => ({ cardId, color, flipped });
 
-export const buildReport = (game: Game, photoBase64: string): Report => ({
+export const buildReport = (game: TactaGame, photoBase64: string): Report => ({
   kind: 'tacta-report',
   version: 1,
   scores: finalScores(game),
@@ -30,7 +30,7 @@ export const buildReport = (game: Game, photoBase64: string): Report => ({
 export function parseReport(text: string): Report {
   const report = JSON.parse(text) as Partial<Report> | null;
   if (report?.kind !== 'tacta-report' || !report.scores || typeof report.photoBase64 !== 'string')
-    throw new Error('This file is not a TACTA Score report.');
+    throw new Error('This file is not a score report.');
   if (report.version !== 1) throw new Error(`Unknown report version ${String(report.version)}.`);
   return report as Report;
 }

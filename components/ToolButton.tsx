@@ -4,16 +4,19 @@ import { theme } from '@/lib/theme';
 
 interface Props {
   title: string;
+  /** Read aloud instead of the title, where that is not clear on its own. */
+  label?: string;
   onPress: () => void;
   disabled?: boolean;
   active?: boolean;
 }
 
 /** Compact button for editing actions; several fit side by side. */
-export function ToolButton({ title, onPress, disabled, active }: Props) {
+export function ToolButton({ title, label, onPress, disabled, active }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled, selected: !!active }}
       disabled={disabled}
       onPress={onPress}

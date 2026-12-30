@@ -1,20 +1,23 @@
 {
   "expo": {
-    "name": "tacta-score-mobile",
-    "slug": "tacta-score-mobile",
+    "name": "Tabletop Tally",
+    "slug": "tabletop-tally",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tactascoremobile",
+    "scheme": "tabletoptally",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.tacta-score-mobile"
+      "bundleIdentifier": "com.nguyennick.tabletoptally",
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "Save a picture of your results."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#125640",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -40,15 +43,15 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Take a photo of your TACTA board to score it.",
-          "photosPermission": "Choose a photo of your TACTA board to score it.",
+          "cameraPermission": "Take a photo of your game board to score it.",
+          "photosPermission": "Choose a photo of your game board to score it.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Take a photo of your TACTA board to score it.",
+          "cameraPermission": "Take a photo of your game board to score it.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

@@ -3,13 +3,12 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ColorSymbol } from '@/components/ColorSymbol';
+import { ColorTile } from '@/components/ColorTile';
 import { Status } from '@/components/Status';
 import { ToolButton } from '@/components/ToolButton';
-import { colorsInPlay, finalScores, type Game } from '@/lib/games/game';
-import { headline, rank } from '@/lib/games/results';
+import { displayName, resultOf, type Game } from '@/lib/games/game';
 import { deleteGame, listGames, photoUri } from '@/lib/games/store';
-import { CARD, theme } from '@/lib/theme';
+import { theme } from '@/lib/theme';
 
 export default function Games() {
   const [games, setGames] = useState(listGames);
@@ -17,7 +16,7 @@ export default function Games() {
   useFocusEffect(useCallback(() => setGames(listGames()), []));
 
   const confirmDelete = (game: Game) =>
-    Alert.alert('Delete this game?', 'Its photo and score will be removed from this device.', [
+    Alert.alert('Delete this game?', 'It will be removed from this device.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -41,30 +40,42 @@ export default function Games() {
 }
 
 function GameRow({ game, onDelete }: { game: Game; onDelete: () => void }) {
-  const standings = rank(colorsInPlay(game), finalScores(game));
-  const title = headline(standings, (c) => game.players[c]?.trim() || CARD[c].name);
+  const { headline, rows } = resultOf(game);
   const date = new Date(game.playedAt).toLocaleString(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
+  const details = game.type === 'pad' && game.title ? `${game.title} · ${date}` : date;
+  const spokenScores = rows.map((row) => `${displayName(row)} ${row.points}`).join(', ');
+  const open = () =>
+    router.push({
+      pathname: game.type === 'pad' ? '/pad/[id]' : '/game/[id]',
+      params: { id: game.id },
+    });
   return (
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title} ${date}`}
-        onPress={() => router.push({ pathname: '/game/[id]', params: { id: game.id } })}
+        accessibilityLabel={`${headline} ${details}. ${spokenScores}`}
+        onPress={open}
         style={({ pressed }) => [styles.open, pressed && { opacity: 0.7 }]}>
-        <Image source={{ uri: photoUri(game.id) }} style={styles.photo} contentFit="cover" />
+        {game.type === 'tacta' && (
+          <Image source={{ uri: photoUri(game.id) }} style={styles.photo} contentFit="cover" />
+        )}
         <View style={styles.text}>
           <Text style={styles.title} numberOfLines={2}>
-            {title}
+            {headline}
           </Text>
-          <Text style={styles.date}>{date}</Text>
+          <Text style={styles.date}>{details}</Text>
           <View style={styles.scores}>
-            {standings.map(({ color, points }) => (
-              <View key={color} style={styles.score}>
-                <ColorSymbol color={color} size={20} />
-                <Text style={styles.points}>{points}</Text>
+            {rows.map((row) => (
+              <View key={row.key} style={styles.score}>
+                {row.color ? (
+                  <ColorTile color={row.color} size={20} />
+                ) : (
+                  <Text style={styles.date}>{displayName(row)}</Text>
+                )}
+                <Text style={styles.points}>{row.points}</Text>
               </View>
             ))}
           </View>

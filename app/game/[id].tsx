@@ -11,7 +11,7 @@ import { ToolButton } from '@/components/ToolButton';
 import { rebuildBoard } from '@/lib/analyzePhoto';
 import { isSteep, type Board } from '@/lib/board/layout';
 import { errorMessage } from '@/lib/errorMessage';
-import type { Game } from '@/lib/games/game';
+import type { TactaGame } from '@/lib/games/tacta';
 import { loadGame, photoUri, updateGame } from '@/lib/games/store';
 import { isEdited, latest, push, startHistory, undo, type History } from '@/lib/history';
 import { theme } from '@/lib/theme';
@@ -26,11 +26,11 @@ const tick = () => {
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [game] = useState(() => loadGame(id));
-  return game ? <Scored game={game} /> : <Status text="This game could not be found." />;
+  return game?.type === 'tacta' ? <Scored game={game} /> : <Status text="This game could not be found." />;
 }
 
 /** `game` is as saved when the screen opened; changes are saved as they happen. */
-function Scored({ game }: { game: Game }) {
+function Scored({ game }: { game: TactaGame }) {
   const { id } = game;
   const photo = { ...game.photo, uri: photoUri(id) };
   const [tab, setTab] = useState(game.counted);

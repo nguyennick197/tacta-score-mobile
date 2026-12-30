@@ -1,6 +1,6 @@
 /**
  * Turns a report shared from the app into a test case:
- *   npm run import-report -- ~/Downloads/tacta-report-123.json dim-kitchen
+ *   npm run import-report -- ~/Downloads/score-report-123.json dim-kitchen
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

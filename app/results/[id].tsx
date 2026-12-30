@@ -1,20 +1,19 @@
 import { ImageFormat, makeImageFromView } from '@shopify/react-native-skia';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { ColorSymbol } from '@/components/ColorSymbol';
+import { ColorTile } from '@/components/ColorTile';
 import { Status } from '@/components/Status';
 import { photoAsPngBase64 } from '@/lib/analyzePhoto';
 import { errorMessage } from '@/lib/errorMessage';
-import { colorsInPlay, finalScores, type Game } from '@/lib/games/game';
+import { displayName, renamePlayer, resultOf, type Game } from '@/lib/games/game';
 import { buildReport } from '@/lib/games/report';
-import { headline, rank } from '@/lib/games/results';
-import { loadGame, photoUri, updateGame } from '@/lib/games/store';
+import { loadGame, photoUri, savePlayerName } from '@/lib/games/store';
+import type { TactaGame } from '@/lib/games/tacta';
 import { shareFile } from '@/lib/shareFile';
-import { CARD, theme } from '@/lib/theme';
-import type { TactaColor } from '@/lib/vision/colors';
+import { theme } from '@/lib/theme';
 
 export default function ResultsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,14 +21,19 @@ export default function ResultsScreen() {
   return game ? <Results game={game} /> : <Status text="This game could not be found." />;
 }
 
-function Results({ game }: { game: Game }) {
-  const [players, setPlayers] = useState(game.players);
+function Results({ game: opened }: { game: Game }) {
+  const [game, setGame] = useState(opened);
+  const [initialNames] = useState(() =>
+    Object.fromEntries(resultOf(opened).rows.map((r) => [r.key, r.typed])),
+  );
   const [busy, setBusy] = useState(false);
   const card = useRef<View>(null);
 
-  const standings = rank(colorsInPlay(game), finalScores(game));
-  const nameOf = (color: TactaColor) => players[color]?.trim() || CARD[color].name;
-  useEffect(() => updateGame(game.id, { players }), [game.id, players]);
+  const { headline, rows } = resultOf(game);
+  const rename = (key: string, name: string) => {
+    setGame((g) => renamePlayer(g, key, name));
+    savePlayerName(game.id, key, name);
+  };
 
   const run = async (task: () => Promise<void>) => {
     setBusy(true);
@@ -44,19 +48,19 @@ function Results({ game }: { game: Game }) {
   const sharePicture = async () => {
     const image = await makeImageFromView(card);
     if (!image) throw new Error('The picture could not be made.');
-    await shareFile('tacta-results.png', image.encodeToBytes(ImageFormat.PNG, 100), 'image/png');
+    await shareFile('results.png', image.encodeToBytes(ImageFormat.PNG, 100), 'image/png');
   };
-  const shareReport = async () => {
-    const report = buildReport(game, await photoAsPngBase64(photoUri(game.id)));
-    await shareFile(`tacta-report-${game.id}.json`, JSON.stringify(report), 'application/json');
+  const shareReport = async (scanned: TactaGame) => {
+    const report = buildReport(scanned, await photoAsPngBase64(photoUri(scanned.id)));
+    await shareFile(`score-report-${scanned.id}.json`, JSON.stringify(report), 'application/json');
   };
-  const confirmReport = () =>
+  const confirmReport = (scanned: TactaGame) =>
     Alert.alert(
       'Report a wrong score',
       'First correct the dots or cards, so that the report has the right answer. It contains your photo and the corrected score, but no names. You choose where to send it.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Create report', onPress: () => run(shareReport) },
+        { text: 'Create report', onPress: () => run(() => shareReport(scanned)) },
       ],
     );
 
@@ -68,39 +72,44 @@ function Results({ game }: { game: Game }) {
       {/* `collapsable` keeps Android from removing the view that is made into a picture. */}
       <View ref={card} collapsable={false} style={styles.card}>
         <Text style={styles.headline} accessibilityRole="header">
-          {headline(standings, nameOf)}
+          {headline}
         </Text>
         <Text style={styles.date}>
-          TACTA · {new Date(game.playedAt).toLocaleDateString(undefined, { dateStyle: 'long' })}
+          {game.type === 'pad' && game.title ? `${game.title} · ` : ''}
+          {new Date(game.playedAt).toLocaleDateString(undefined, { dateStyle: 'long' })}
         </Text>
-        {standings.map(({ color, points, place }) => (
-          <View key={color} style={[styles.row, place === 1 && { borderColor: theme.text }]}>
-            <Text style={styles.place}>{place}</Text>
-            <ColorSymbol color={color} size={40} />
+        {rows.map((player) => (
+          <View key={player.key} style={[styles.row, player.place === 1 && { borderColor: theme.text }]}>
+            <Text style={styles.place}>{player.place}</Text>
+            {player.color && <ColorTile color={player.color} size={40} />}
             <TextInput
               style={styles.name}
-              // Not controlled by `value`, which can drop letters during fast typing.
-              defaultValue={game.players[color]}
-              onChangeText={(name) => setPlayers((all) => ({ ...all, [color]: name }))}
-              placeholder={CARD[color].name}
+              // The name as it was at first: following each letter would act like
+              // `value`, which can drop letters during fast typing.
+              defaultValue={initialNames[player.key]}
+              onChangeText={(name) => rename(player.key, name)}
+              placeholder={player.fallback}
               placeholderTextColor={theme.text}
-              accessibilityLabel={`Player name for ${CARD[color].name}`}
+              accessibilityLabel={`Name of ${displayName(player)}`}
               maxLength={24}
               autoCorrect={false}
               returnKeyType="done"
             />
-            <Text style={styles.points} accessibilityLabel={`${points} points`}>
-              {points}
+            <Text style={styles.points} accessibilityLabel={`${player.points} points`}>
+              {player.points}
             </Text>
           </View>
         ))}
       </View>
       <Text style={styles.note}>
-        Tap a name to change it. Score taken from the{' '}
-        {game.counted === 'board' && game.board ? 'rebuilt board' : 'photo'}.
+        Tap a name to change it.
+        {game.type === 'tacta' &&
+          ` Score taken from the ${game.counted === 'board' && game.board ? 'rebuilt board' : 'photo'}.`}
       </Text>
       <Button title="Share picture" primary disabled={busy} onPress={() => run(sharePicture)} />
-      <Button title="Report a wrong score" disabled={busy} onPress={confirmReport} />
+      {game.type === 'tacta' && (
+        <Button title="Report a wrong score" disabled={busy} onPress={() => confirmReport(game)} />
+      )}
     </ScrollView>
   );
 }

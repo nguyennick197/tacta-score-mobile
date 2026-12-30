@@ -1,5 +1,4 @@
 import { Canvas, Group, Picture } from '@shopify/react-native-skia';
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -50,7 +49,9 @@ export function CardPicker({ title, initialColor, used, onPick, onClose }: Props
                 { backgroundColor: CARD[c].fill },
                 c === color && { borderColor: theme.text },
               ]}>
-              <Image source={CARD[c].symbol} style={{ width: 22, height: 22 }} />
+              <Text style={styles.colorName} numberOfLines={1} adjustsFontSizeToFit>
+                {CARD[c].name}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -93,6 +94,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  colorName: { color: theme.bg, fontSize: 12, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' },
   note: { color: theme.muted, fontSize: 14, textAlign: 'center' },
 });

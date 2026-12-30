@@ -8,26 +8,21 @@ import {
 } from '@shopify/react-native-skia';
 import { Platform } from 'react-native';
 
-import {
-  CARD_BY_ID,
-  CARD_CORNER,
-  CARD_H,
-  CARD_W,
-  DOT_R,
-  OUTLINE,
-  type Point,
-} from '@/lib/board/cards';
+import { CARD_BY_ID, CARD_CORNER, CARD_H, CARD_W, DOT_R, type Point } from '@/lib/board/cards';
 import { CARD } from '@/lib/theme';
 import type { TactaColor } from '@/lib/vision/colors';
 
 const cache = new Map<string, SkPicture>();
 const font = matchFont({
   fontFamily: Platform.select({ ios: 'Helvetica Neue', default: 'sans-serif' }),
-  fontSize: 14,
+  fontSize: 24,
   fontWeight: 'bold',
 });
 
-/** The card's artwork in card units, centred on the origin. */
+/**
+ * A plain diagram of the card in card units, centred on the origin. It shows
+ * what is needed to check a score, and deliberately not the printed artwork.
+ */
 export function cardPicture(cardId: string, color: TactaColor | null, flipped: boolean): SkPicture {
   const key = `${cardId}/${color}/${flipped}`;
   let picture = cache.get(key);
@@ -41,19 +36,16 @@ export function cardPicture(cardId: string, color: TactaColor | null, flipped: b
 function draw(canvas: SkCanvas, cardId: string, color: TactaColor | null, flipped: boolean) {
   const card = CARD_BY_ID[cardId];
   const m = flipped ? -1 : 1;
-  const ink = paint(color ? CARD[color].fill : '#26262E');
-  const black = paint('#0B0B10');
   const white = paint('#FFFFFF');
-  const line = paint('#FFFFFF');
-  line.setStyle(PaintStyle.Stroke);
-  line.setStrokeWidth(1.8);
+  const shade = paint('#00000047');
+  const hollow = stroke('#00000059', 1.2);
+  const edge = stroke('#0B0B10', 1.5);
 
-  const box = (inset: number, radius: number) =>
-    Skia.RRectXY(
-      Skia.XYWHRect(inset - CARD_W / 2, inset - CARD_H / 2, CARD_W - 2 * inset, CARD_H - 2 * inset),
-      radius,
-      radius,
-    );
+  const outline = Skia.RRectXY(
+    Skia.XYWHRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H),
+    CARD_CORNER,
+    CARD_CORNER,
+  );
   const trace = (points: readonly Point[], close: boolean) => {
     const path = Skia.Path.Make();
     points.forEach(([x, y], i) => (i ? path.lineTo(m * x, y) : path.moveTo(m * x, y)));
@@ -61,39 +53,33 @@ function draw(canvas: SkCanvas, cardId: string, color: TactaColor | null, flippe
     return path;
   };
 
-  canvas.drawRRect(box(0, CARD_CORNER), ink);
-  canvas.drawRRect(box(OUTLINE, 2), black);
+  canvas.drawRRect(outline, paint(color ? CARD[color].fill : '#5A5A6B'));
   canvas.save();
-  canvas.clipRRect(box(OUTLINE, 2), 1, true);
-  for (const s of card.shapes) if (s.filled) canvas.drawPath(trace(s.polygon, true), ink);
-  canvas.restore();
+  canvas.clipRRect(outline, 1, true);
   for (const s of card.shapes) {
-    canvas.drawPath(trace(s.line, false), line);
-    for (const [x, y] of s.dots) canvas.drawCircle(m * x, y, DOT_R, white);
+    if (s.filled) canvas.drawPath(trace(s.polygon, true), shade);
+    else canvas.drawPath(trace(s.line, false), hollow);
   }
-  canvas.drawRRect(box(OUTLINE, 2), line);
+  canvas.restore();
+  for (const s of card.shapes) for (const [x, y] of s.dots) canvas.drawCircle(m * x, y, DOT_R, white);
+  canvas.drawRRect(outline, edge);
 
-  const badge = Skia.Path.Make();
-  if (card.suit === 'circle') badge.addCircle(0, 0, 9.5);
-  else if (card.suit === 'square') badge.addRRect(Skia.RRectXY(Skia.XYWHRect(-9, -9, 18, 18), 2.5, 2.5));
-  else {
-    badge.moveTo(0, -10.5);
-    badge.lineTo(10.5, 8);
-    badge.lineTo(-10.5, 8);
-    badge.close();
-  }
-  canvas.drawPath(badge, color ? ink : black);
-  canvas.drawPath(badge, line);
-  const text = color ? String(card.value) : 'X';
-  const size = card.suit === 'triangle' ? 11 : 14;
-  font.setSize(size);
-  const width = font.measureText(text).width;
-  canvas.drawText(text, -width / 2 - (text === '1' ? 0.6 : 0), size * 0.36 + (card.suit === 'triangle' ? 1.6 : 0), white, font);
+  const text = color ? String(card.value) : 'Start';
+  font.setSize(color ? 24 : 16);
+  const { width } = font.measureText(text);
+  canvas.drawText(text, -width / 2, font.getSize() * 0.36, white, font);
 }
 
 function paint(color: string) {
   const p = Skia.Paint();
   p.setAntiAlias(true);
   p.setColor(Skia.Color(color));
+  return p;
+}
+
+function stroke(color: string, width: number) {
+  const p = paint(color);
+  p.setStyle(PaintStyle.Stroke);
+  p.setStrokeWidth(width);
   return p;
 }

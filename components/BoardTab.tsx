@@ -5,7 +5,7 @@ import { CardPicker } from '@/components/CardPicker';
 import { Panel, ToolRow, type Hint } from '@/components/Panel';
 import { ScoreRow } from '@/components/ScoreRow';
 import { ToolButton } from '@/components/ToolButton';
-import type { Photo } from '@/lib/games/game';
+import type { Photo } from '@/lib/games/tacta';
 import { addCard, changeCard, confirmCard, removeCard, restackCard, usedCards } from '@/lib/board/edit';
 import { doubtfulCards, nextDoubtful, scoreBoard, type Board, type PlacedCard } from '@/lib/board/layout';
 import { CARD } from '@/lib/theme';
