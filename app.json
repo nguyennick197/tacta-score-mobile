@@ -1,16 +1,16 @@
 {
   "expo": {
-    "name": "Tabletop Tally",
-    "slug": "tabletop-tally",
+    "name": "Sore Winner",
+    "slug": "sore-winner",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tabletoptally",
+    "scheme": "sorewinner",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.nguyennick.tabletoptally",
+      "supportsTablet": false,
+      "bundleIdentifier": "com.nguyennick.sorewinner",
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Save a picture of your results."
       }
@@ -54,6 +54,12 @@
           "cameraPermission": "Take a photo of your game board to score it.",
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Shows when your phone is level over the game board."
         }
       ]
     ],

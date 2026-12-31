@@ -13,7 +13,8 @@ export default function RootLayout() {
           headerStyle: { backgroundColor: theme.brand },
           headerTintColor: theme.text,
           headerTitleStyle: { fontFamily: theme.font, fontWeight: '700' },
-          headerBackTitleStyle: { fontFamily: theme.font },
+          // Only the arrow: iOS does not line up our font with it.
+          headerBackButtonDisplayMode: 'minimal',
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.bg },
         }}>
@@ -27,6 +28,7 @@ export default function RootLayout() {
         <Stack.Screen name="game/[id]" options={{ title: 'Score', gestureEnabled: false }} />
         <Stack.Screen name="results/[id]" options={{ title: 'Results' }} />
         <Stack.Screen name="games" options={{ title: 'Past games' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy and support' }} />
       </Stack>
     </GestureHandlerRootView>
   );

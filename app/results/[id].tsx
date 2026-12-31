@@ -13,6 +13,7 @@ import { displayName, renamePlayer, resultOf, type Game } from '@/lib/games/game
 import { buildReport } from '@/lib/games/report';
 import { loadGame, photoUri, savePlayerName } from '@/lib/games/store';
 import type { TactaGame } from '@/lib/games/tacta';
+import { SUPPORT_EMAIL } from '@/lib/privacy';
 import { shareFile } from '@/lib/shareFile';
 import { theme } from '@/lib/theme';
 
@@ -58,7 +59,7 @@ function Results({ game: opened }: { game: Game }) {
   const confirmReport = (scanned: TactaGame) =>
     Alert.alert(
       'Report a wrong score',
-      'First correct the dots or cards, so that the report has the right answer. It contains your photo and the corrected score, but no names. You choose where to send it.',
+      `First correct the dots or cards, so that the report has the right answer. It contains your photo and the corrected score, but no names. To help us improve, email it to ${SUPPORT_EMAIL}.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Create report', onPress: () => run(() => shareReport(scanned)) },

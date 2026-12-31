@@ -1,5 +1,5 @@
 {
-  "name": "tacta-score-mobile",
+  "name": "sore-winner",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
@@ -11,6 +11,7 @@
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm test",
+    "privacy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/privacy-page.ts",
     "import-report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-report.ts"
   },
   "dependencies": {

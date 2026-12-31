@@ -1,4 +1,4 @@
-# Tabletop Tally
+# Sore Winner
 
 Keep score for board and card games. There are two ways to do it:
 
@@ -71,6 +71,10 @@ Games are saved in the app's own folder on the phone ([lib/games/store.ts](lib/g
 | `lib/games` | Saved games, rankings and reports of wrong scores. |
 
 Only `analyzePhoto.ts`, `shareFile.ts`, `theme.ts` and `games/store.ts` in `lib` need the phone. Everything else is plain TypeScript, so the tests run the code that ships.
+
+## Privacy policy
+
+The text is in [lib/privacy.ts](lib/privacy.ts), and the app shows it under **Privacy and support**. `npm run privacy` writes the same text to [docs/privacy.html](docs/privacy.html), the page to publish for the App Store. Update it whenever the app starts to store, ask for or send something new.
 
 ## Accuracy tests
 
